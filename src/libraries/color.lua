@@ -1,6 +1,7 @@
---[[n	Vape Lite Color Library
+--[[
+	Vape Lite Color Library
 	Color manipulation utilities for theming
-	]]
+]]
 
 local color = {}
 
