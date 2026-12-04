@@ -1,6 +1,7 @@
---[[n	Vape Lite GUI Slider Component
+--[[
+	Vape Lite GUI Slider Component
 	Styled slider for settings
-	]]
+]]
 
 local component = {
 	Max = 100,
