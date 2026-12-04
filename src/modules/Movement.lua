@@ -1,6 +1,7 @@
---[[n	Vape Lite Movement Modules
+--[[
+	Vape Lite Movement Modules
 	Speed Bypass, Fly, Phase/Noclip
-	]]
+]]
 
 local runService = game:GetService('RunService')
 local playersService = game:GetService('Players')
