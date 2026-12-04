@@ -1,6 +1,7 @@
---[[n	Vape Lite Drawing Library
+--[[
+	Vape Lite Drawing Library
 	Mobile-compatible drawing abstraction using Drawing.new() API
-	]]
+]]
 
 if not get_comm_channel or not create_comm_channel then
 	return '1'
