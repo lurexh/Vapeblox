@@ -1,6 +1,7 @@
---[[n	Vape Lite GUI Component
+--[[
+	Vape Lite GUI Component
 	Main window container with draggable support and mobile-friendly design
-	]]
+]]
 
 local component = {
 	Buttons = {},
