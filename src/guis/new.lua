@@ -1,6 +1,7 @@
---[[n	Vape Lite Main GUI
+--[[
+	Vape Lite Main GUI
 	Entry point that initializes the GUI, watermark, and all modules
-	]]
+]]
 
 local vape = {}
 
@@ -29,11 +30,11 @@ game:GetService('RunService').RenderStepped:Connect(function()
 	local dt = now - lastTick
 	lastTick = now
 	fps = math.floor(1 / dt)
-
+	
 	local playersService = game:GetService('Players')
 	local lplr = playersService.LocalPlayer
 	local name = lplr and lplr.Name or 'Unknown'
-
+	
 	watermark.Text = string.format('Vape Lite | %d FPS | %s', fps, name)
 end)
 
