@@ -1,6 +1,7 @@
---[[n	Vape Lite Toggle Component
+--[[
+	Vape Lite Toggle Component
 	Checkbox-style toggle switch for enabling/disabling features
-	]]
+]]
 
 local component = {
 	Enabled = false,
