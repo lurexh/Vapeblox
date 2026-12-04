@@ -1,6 +1,7 @@
---[[n	Vape Lite Asset Loader
+--[[
+	Vape Lite Asset Loader
 	Handles loading images and assets for the UI
-	]]
+]]
 
 local getvapeasset = {}
 
