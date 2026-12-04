@@ -1,6 +1,7 @@
---[[n	Vape Lite Bind Component
+--[[
+	Vape Lite Bind Component
 	Keybind input for module activation
-	]]
+]]
 
 local component = {
 	Key = Enum.KeyCode.RightShift,
