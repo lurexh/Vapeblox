@@ -23,14 +23,13 @@ local cheatDetector = {
 local flaggedPlayers = {}
 local lastCameraLook = {}
 local lastPosition = {}
-local lastHumanoidState = {}
 
 -- Check if player is the Vape Lite user (local player)
 local function isVapeUser(player)
 	return player == lplr
 end
 
--- Send notification for 30 seconds
+-- Send notification via shared.vape
 local function notifyCheat(player, flag)
 	if isVapeUser(player) then
 		return -- Don't flag ourselves
@@ -43,7 +42,8 @@ local function notifyCheat(player, flag)
 
 	flaggedPlayers[flagKey] = true
 
-	-- Send notification via vape system if available
+	-- Send notification via vape system
+	local vape = shared.vape
 	if vape and vape.CreateNotification then
 		vape:CreateNotification('Cheat Detected', player.Name .. ' flagged for: ' .. flag, 30, 'alert')
 	else
@@ -183,7 +183,6 @@ playersService.PlayerRemoving:Connect(function(player)
 	flaggedPlayers[player.Name .. ':Speed'] = nil
 	lastCameraLook[player] = nil
 	lastPosition[player] = nil
-	lastHumanoidState[player] = nil
 end)
 
 function cheatDetector:Toggle()
