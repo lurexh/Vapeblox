@@ -1,6 +1,7 @@
---[[n	Vape Lite GUI Button Component
+--[[
+	Vape Lite GUI Button Component
 	Generic button for actions and interactions
-	]]
+]]
 
 local component = {
 	Name = 'Button',
