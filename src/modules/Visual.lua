@@ -1,6 +1,7 @@
---[[n	Vape Lite Visual Modules
+--[[
+	Vape Lite Visual Modules
 	ESP, Watermark, Tracers
-	]]
+]]
 
 local runService = game:GetService('RunService')
 local playersService = game:GetService('Players')
@@ -81,7 +82,7 @@ runService.RenderStepped:Connect(function()
 			local d = espDrawings[player]
 			if onScreen then
 				local size = math.clamp(1 / position.Z, 0.1, 1) * 500
-
+				
 				if esp.Box then
 					d.Box.Size = Vector2.new(size, size * 1.6)
 					d.Box.Position = Vector2.new(position.X - size / 2, position.Y - size / 2)
