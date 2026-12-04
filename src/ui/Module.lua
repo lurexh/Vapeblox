@@ -1,6 +1,7 @@
---[[n	Vape Lite Module Component
+--[[
+	Vape Lite Module Component
 	Individual module button with toggle state and options container
-	]]
+]]
 
 local component = {
 	Category = '',
