@@ -1,6 +1,7 @@
---[[n	Vape Lite Slider Component
+--[[
+	Vape Lite Slider Component
 	Horizontal slider for numeric value adjustment
-	]]
+]]
 
 local component = {
 	Index = 0,
@@ -98,10 +99,10 @@ end
 function component:SetValue(value, position, wasReleased)
 	if not value then return end
 	value = math.clamp(value, 0, self.Max)
-
+	
 	local scale = value / self.Max
 	tweenFill(scale)
-
+	
 	self.Value = value
 	valuelabel.Text = tostring(math.floor(value))
 end
