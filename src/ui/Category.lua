@@ -1,6 +1,7 @@
---[[n	Vape Lite Category Component
+--[[
+	Vape Lite Category Component
 	Category header for grouping modules
-	]]
+]]
 
 local component = {
 	Name = 'Category',
