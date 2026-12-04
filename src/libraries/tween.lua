@@ -1,6 +1,7 @@
---[[n	Vape Lite Tween Library
+--[[
+	Vape Lite Tween Library
 	Smooth animation utilities for UI transitions
-	]]
+]]
 
 local tween = {}
 local TweenService = game:GetService('TweenService')
