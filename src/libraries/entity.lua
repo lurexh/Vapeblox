@@ -1,6 +1,7 @@
---[[n	Vape Lite Entity Library
+--[[
+	Vape Lite Entity Library
 	Handles player/entity tracking, targeting, and vulnerability checks
-	]]
+]]
 
 local entitylib = {
 	isAlive = false,
