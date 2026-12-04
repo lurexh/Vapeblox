@@ -1,6 +1,7 @@
---[[n	Vape Lite Font Bounds
+--[[
+	Vape Lite Font Bounds
 	Text measurement utilities for UI layout
-	]]
+]]
 
 local getfontbounds = {}
 
