@@ -1,6 +1,7 @@
---[[n	Vape Lite Prediction Library
+--[[
+	Vape Lite Prediction Library
 	Handles target prediction for silent aim and aimbot
-	]]
+]]
 
 local prediction = {}
 
