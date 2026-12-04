@@ -1,6 +1,7 @@
---[[n	Vape Lite Category List Component
+--[[
+	Vape Lite Category List Component
 	Manages the list of categories and modules
-	]]
+]]
 
 local component = {
 	Categories = {},
