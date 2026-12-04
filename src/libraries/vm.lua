@@ -1,7 +1,8 @@
---[[n	Vape Lite VM Library
+--[[
+	Vape Lite VM Library
 	Virtual Machine for function hooking and stack manipulation
 	Based on Fiu VM
-	]]
+]]
 
 -- // Environment changes in the VM are not supposed to alter the behaviour of the VM so we localise globals beforehand
 local type = type
