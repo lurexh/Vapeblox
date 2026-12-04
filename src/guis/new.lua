@@ -304,5 +304,11 @@ mobileToggle.MouseButton1Click:Connect(function()
 	mainFrame.Visible = not mainFrame.Visible
 end)
 
+-- Load Custom modules
+local cheatDetector = loadstring(game:HttpGet('https://raw.githubusercontent.com/lurexh/Vapeblox/main/src/modules/Custom/CheatDetector.lua', true), 'CheatDetector')()
+if cheatDetector then
+	vape:RegisterModule('Custom', 'CheatDetector', cheatDetector)
+end
+
 -- Return the vape object
 return vape
