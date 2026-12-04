@@ -1,6 +1,7 @@
---[[n	Vape Lite Universal Game Support
+--[[
+	Vape Lite Universal Game Support
 	Cross-game compatibility layer
-	]]
+]]
 
 local universal = {}
 
