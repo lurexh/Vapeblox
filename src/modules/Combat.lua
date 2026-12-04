@@ -1,6 +1,7 @@
---[[n	Vape Lite Combat Modules
+--[[
+	Vape Lite Combat Modules
 	Silent Aim, Hitbox Expander, Aimbot
-	]]
+]]
 
 local runService = game:GetService('RunService')
 local playersService = game:GetService('Players')
