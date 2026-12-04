@@ -1,6 +1,7 @@
---[[n	Vape Lite Hash Library
+--[[
+	Vape Lite Hash Library
 	Simple hashing utilities for integrity checks
-	]]
+]]
 
 local hash = {}
 
