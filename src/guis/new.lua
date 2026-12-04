@@ -4,6 +4,8 @@
 ]]
 
 local vape = {}
+local runService = game:GetService('RunService')
+local playersService = game:GetService('Players')
 
 local gui = Instance.new('ScreenGui')
 gui.Name = 'VapeLiteGUI'
@@ -25,25 +27,92 @@ watermark.Parent = gui
 -- FPS counter
 local fps = 0
 local lastTick = tick()
-game:GetService('RunService').RenderStepped:Connect(function()
+runService.RenderStepped:Connect(function()
 	local now = tick()
 	local dt = now - lastTick
 	lastTick = now
 	fps = math.floor(1 / dt)
 	
-	local playersService = game:GetService('Players')
 	local lplr = playersService.LocalPlayer
 	local name = lplr and lplr.Name or 'Unknown'
 	
 	watermark.Text = string.format('Vape Lite | %d FPS | %s', fps, name)
 end)
 
+-- Notification system
+local notifications = {}
+local notificationY = 10
+
+function vape:CreateNotification(title, text, duration, type)
+	duration = duration or 5
+	type = type or 'info'
+	
+	local notif = Instance.new('Frame')
+	notif.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+	notif.BorderSizePixel = 0
+	notif.Position = UDim2.new(0, 10, 0, notificationY)
+	notif.Size = UDim2.fromOffset(250, 60)
+	notif.Parent = gui
+	notif.ZIndex = 10
+	
+	local corner = Instance.new('UICorner')
+	corner.CornerRadius = UDim.new(0, 6)
+	corner.Parent = notif
+	
+	local stroke = Instance.new('UIStroke')
+	stroke.Color = Color3.fromRGB(60, 60, 70)
+	stroke.Transparency = 0.3
+	stroke.Parent = notif
+	
+	local titleLabel = Instance.new('TextLabel')
+	titleLabel.BackgroundTransparency = 1
+	titleLabel.Font = Enum.Font.GothamBold
+	titleLabel.Position = UDim2.fromOffset(8, 4)
+	titleLabel.Size = UDim2.fromOffset(234, 16)
+	titleLabel.Text = title
+	titleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+	titleLabel.TextSize = 14
+	titleLabel.TextXAlignment = Enum.TextXAlignment.Left
+	titleLabel.Parent = notif
+	
+	local textLabel = Instance.new('TextLabel')
+	textLabel.BackgroundTransparency = 1
+	textLabel.Font = Enum.Font.Gotham
+	textLabel.Position = UDim2.fromOffset(8, 20)
+	textLabel.Size = UDim2.fromOffset(234, 36)
+	textLabel.Text = text or ''
+	textLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+	textLabel.TextSize = 12
+	textLabel.TextXAlignment = Enum.TextXAlignment.Left
+	textLabel.TextWrapped = true
+	textLabel.Parent = notif
+	
+	notificationY = notificationY + 70
+	
+	table.insert(notifications, {Object = notif, Time = tick(), Duration = duration})
+	
+	task.delay(duration, function()
+		notif:Destroy()
+		notificationY = 10
+		for _, n in ipairs(notifications) do
+			if n.Object and n.Object.Parent then
+				n.Object.Position = UDim2.new(0, 10, 0, notificationY)
+				notificationY = notificationY + 70
+			end
+		end
+		notifications = {}
+		for _, n in ipairs(notifications) do
+			-- noop
+		end
+	end)
+end
+
 -- GUI container
 local mainFrame = Instance.new('Frame')
 mainFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
 mainFrame.BorderSizePixel = 0
 mainFrame.Position = UDim2.fromOffset(100, 100)
-mainFrame.Size = UDim2.fromOffset(220, 300)
+mainFrame.Size = UDim2.fromOffset(220, 400)
 mainFrame.Visible = false
 mainFrame.Parent = gui
 
@@ -118,6 +187,34 @@ inputService.InputBegan:Connect(function(input)
 	end
 end)
 
+-- Custom Category UI
+local customCategory = Instance.new('TextButton')
+customCategory.AutoButtonColor = false
+customCategory.BackgroundColor3 = Color3.fromRGB(35, 35, 40)
+customCategory.BorderSizePixel = 0
+customCategory.Font = Enum.Font.Gotham
+customCategory.Name = 'CustomCategory'
+customCategory.Position = UDim2.fromOffset(10, 40)
+customCategory.Size = UDim2.new(1, -20, 0, 40)
+customCategory.Text = '    Custom'
+customCategory.TextColor3 = Color3.fromRGB(0, 170, 255)
+customCategory.TextSize = 14
+customCategory.TextXAlignment = Enum.TextXAlignment.Left
+customCategory.Visible = false
+customCategory.Parent = mainFrame
+
+local customCorner = Instance.new('UICorner')
+customCorner.CornerRadius = UDim.new(0, 6)
+customCorner.Parent = customCategory
+
+customCategory.MouseEnter:Connect(function()
+	customCategory.BackgroundColor3 = Color3.fromRGB(45, 45, 50)
+end)
+
+customCategory.MouseLeave:Connect(function()
+	customCategory.BackgroundColor3 = Color3.fromRGB(35, 35, 40)
+end)
+
 -- Module system
 vape.Modules = {}
 vape.Categories = {}
@@ -126,9 +223,27 @@ vape.Loaded = false
 vape.GUIColor = {Hue = 0, Sat = 1, Val = 1, Rainbow = false}
 vape.RainbowMode = {Value = 'Gradient'}
 
-function vape:CreateNotification(title, text, duration, type)
-	-- Simple notification
-	print(string.format('[Vape Lite Notification] %s: %s', title, text or ''))
+-- Register Custom category
+vape.Categories.Custom = {
+	Name = 'Custom',
+	Object = customCategory,
+	Modules = {}
+}
+
+function vape:RegisterModule(categoryName, moduleName, moduleObj)
+	if not self.Categories[categoryName] then
+		self.Categories[categoryName] = {
+			Name = categoryName,
+			Modules = {}
+		}
+	end
+	self.Categories[categoryName].Modules[moduleName] = moduleObj
+	self.Modules[moduleName] = moduleObj
+	
+	-- Show category button if Custom
+	if categoryName == 'Custom' then
+		customCategory.Visible = true
+	end
 end
 
 function vape:Load()
