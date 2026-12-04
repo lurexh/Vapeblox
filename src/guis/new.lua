@@ -1,22 +1,26 @@
 --[[
 	Vape Lite Main GUI
 	Entry point that initializes the GUI, watermark, and all modules
+	Mobile-compatible (Delta, etc.)
 ]]
 
 local vape = {}
 local runService = game:GetService('RunService')
 local playersService = game:GetService('Players')
+local inputService = game:GetService('UserInputService')
+local lplr = playersService.LocalPlayer
 
 local gui = Instance.new('ScreenGui')
 gui.Name = 'VapeLiteGUI'
 gui.ResetOnSpawn = false
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 gui.Parent = game:GetService('CoreGui')
 
 -- Watermark
 local watermark = Instance.new('TextLabel')
 watermark.BackgroundTransparency = 1
 watermark.Position = UDim2.new(0, 10, 0, 10)
-watermark.Size = UDim2.fromOffset(200, 20)
+watermark.Size = UDim2.fromOffset(220, 20)
 watermark.Font = Enum.Font.GothamBold
 watermark.Text = 'Vape Lite | 0 FPS | User'
 watermark.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -33,15 +37,13 @@ runService.RenderStepped:Connect(function()
 	lastTick = now
 	fps = math.floor(1 / dt)
 	
-	local lplr = playersService.LocalPlayer
 	local name = lplr and lplr.Name or 'Unknown'
-	
 	watermark.Text = string.format('Vape Lite | %d FPS | %s', fps, name)
 end)
 
 -- Notification system
 local notifications = {}
-local notificationY = 10
+local notificationY = 50 -- Start below watermark
 
 function vape:CreateNotification(title, text, duration, type)
 	duration = duration or 5
@@ -51,7 +53,7 @@ function vape:CreateNotification(title, text, duration, type)
 	notif.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
 	notif.BorderSizePixel = 0
 	notif.Position = UDim2.new(0, 10, 0, notificationY)
-	notif.Size = UDim2.fromOffset(250, 60)
+	notif.Size = UDim2.fromOffset(260, 60)
 	notif.Parent = gui
 	notif.ZIndex = 10
 	
@@ -68,7 +70,7 @@ function vape:CreateNotification(title, text, duration, type)
 	titleLabel.BackgroundTransparency = 1
 	titleLabel.Font = Enum.Font.GothamBold
 	titleLabel.Position = UDim2.fromOffset(8, 4)
-	titleLabel.Size = UDim2.fromOffset(234, 16)
+	titleLabel.Size = UDim2.fromOffset(244, 16)
 	titleLabel.Text = title
 	titleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
 	titleLabel.TextSize = 14
@@ -79,7 +81,7 @@ function vape:CreateNotification(title, text, duration, type)
 	textLabel.BackgroundTransparency = 1
 	textLabel.Font = Enum.Font.Gotham
 	textLabel.Position = UDim2.fromOffset(8, 20)
-	textLabel.Size = UDim2.fromOffset(234, 36)
+	textLabel.Size = UDim2.fromOffset(244, 36)
 	textLabel.Text = text or ''
 	textLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
 	textLabel.TextSize = 12
@@ -92,29 +94,29 @@ function vape:CreateNotification(title, text, duration, type)
 	table.insert(notifications, {Object = notif, Time = tick(), Duration = duration})
 	
 	task.delay(duration, function()
-		notif:Destroy()
-		notificationY = 10
+		if notif and notif.Parent then
+			notif:Destroy()
+		end
+		-- Reposition remaining notifications
+		notificationY = 50
 		for _, n in ipairs(notifications) do
 			if n.Object and n.Object.Parent then
 				n.Object.Position = UDim2.new(0, 10, 0, notificationY)
 				notificationY = notificationY + 70
 			end
 		end
-		notifications = {}
-		for _, n in ipairs(notifications) do
-			-- noop
-		end
 	end)
 end
 
--- GUI container
+-- GUI container (Main Window)
 local mainFrame = Instance.new('Frame')
 mainFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
 mainFrame.BorderSizePixel = 0
-mainFrame.Position = UDim2.fromOffset(100, 100)
+mainFrame.Position = UDim2.fromOffset(50, 100)
 mainFrame.Size = UDim2.fromOffset(220, 400)
 mainFrame.Visible = false
 mainFrame.Parent = gui
+mainFrame.ZIndex = 5
 
 local mainCorner = Instance.new('UICorner')
 mainCorner.CornerRadius = UDim.new(0, 8)
@@ -143,13 +145,14 @@ closeBtn.Size = UDim2.fromOffset(20, 20)
 closeBtn.Text = 'X'
 closeBtn.TextColor3 = Color3.fromRGB(200, 200, 200)
 closeBtn.TextSize = 14
+closeBtn.ZIndex = 6
 closeBtn.Parent = mainFrame
 
 closeBtn.MouseButton1Click:Connect(function()
 	mainFrame.Visible = false
 end)
 
--- Dragging
+-- Dragging (mobile-compatible with Touch input)
 local dragging = false
 local dragInput, mousePos, framePos
 mainFrame.InputBegan:Connect(function(input)
@@ -157,6 +160,14 @@ mainFrame.InputBegan:Connect(function(input)
 		dragging = true
 		mousePos = input.Position
 		framePos = mainFrame.Position
+		
+		local conn
+		conn = input.Changed:Connect(function()
+			if input.UserInputState == Enum.UserInputState.End then
+				dragging = false
+				if conn then conn:Disconnect() end
+			end
+		end)
 	end
 end)
 
@@ -166,21 +177,14 @@ mainFrame.InputChanged:Connect(function(input)
 	end
 end)
 
-game:GetService('UserInputService').InputChanged:Connect(function(input)
+inputService.InputChanged:Connect(function(input)
 	if input == dragInput and dragging then
 		local delta = input.Position - mousePos
 		mainFrame.Position = UDim2.new(framePos.X.Scale, framePos.X.Offset + delta.X, framePos.Y.Scale, framePos.Y.Offset + delta.Y)
 	end
 end)
 
-game:GetService('UserInputService').InputEnded:Connect(function(input)
-	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-		dragging = false
-	end
-end)
-
--- Toggle key (Right Shift)
-local inputService = game:GetService('UserInputService')
+-- Toggle key (Right Shift) - PC
 inputService.InputBegan:Connect(function(input)
 	if input.KeyCode == Enum.KeyCode.RightShift then
 		mainFrame.Visible = not mainFrame.Visible
@@ -202,6 +206,7 @@ customCategory.TextSize = 14
 customCategory.TextXAlignment = Enum.TextXAlignment.Left
 customCategory.Visible = false
 customCategory.Parent = mainFrame
+customCategory.ZIndex = 5
 
 local customCorner = Instance.new('UICorner')
 customCorner.CornerRadius = UDim.new(0, 6)
@@ -283,18 +288,18 @@ function vape:Color()
 	return 0
 end
 
--- Mobile toggle button (floating)
+-- Mobile toggle button (floating) - positioned below watermark
 local mobileToggle = Instance.new('TextButton')
 mobileToggle.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
 mobileToggle.BorderSizePixel = 0
-mobileToggle.Position = UDim2.new(0, 10, 0, 40)
-mobileToggle.Size = UDim2.fromOffset(50, 30)
+mobileToggle.Position = UDim2.new(0, 10, 0, 35)
+mobileToggle.Size = UDim2.fromOffset(55, 30)
 mobileToggle.Text = 'Vape'
 mobileToggle.TextColor3 = Color3.fromRGB(255, 255, 255)
 mobileToggle.TextSize = 14
 mobileToggle.Font = Enum.Font.GothamBold
-mobileToggle.Visible = inputService.TouchEnabled
 mobileToggle.Parent = gui
+mobileToggle.ZIndex = 10
 
 local mobileCorner = Instance.new('UICorner')
 mobileCorner.CornerRadius = UDim.new(0, 8)
@@ -304,10 +309,19 @@ mobileToggle.MouseButton1Click:Connect(function()
 	mainFrame.Visible = not mainFrame.Visible
 end)
 
--- Load Custom modules
-local cheatDetector = loadstring(game:HttpGet('https://raw.githubusercontent.com/lurexh/Vapeblox/main/src/modules/Custom/CheatDetector.lua', true), 'CheatDetector')()
-if cheatDetector then
-	vape:RegisterModule('Custom', 'CheatDetector', cheatDetector)
+-- Set shared.vape before loading modules so they can reference it
+shared.vape = vape
+
+-- Load Custom modules (CheatDetector)
+local suc, err = pcall(function()
+	local cheatDetector = loadstring(game:HttpGet('https://raw.githubusercontent.com/lurexh/Vapeblox/main/src/modules/Custom/CheatDetector.lua', true), 'CheatDetector')()
+	if cheatDetector then
+		vape:RegisterModule('Custom', 'CheatDetector', cheatDetector)
+	end
+end)
+
+if not suc then
+	warn('Vape Lite: Failed to load CheatDetector: '..tostring(err))
 end
 
 -- Return the vape object
